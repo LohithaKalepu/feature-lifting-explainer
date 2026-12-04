@@ -24,7 +24,6 @@ const pointsByDataset = { circles: plotPoints('circles'), spiral: plotPoints('sp
 const firstDegree = experiment.spiral.degrees[0].degree
 const lastDegree = experiment.spiral.degrees[experiment.spiral.degrees.length - 1].degree
 const spiralFit = experiment.spiralAware
-const { k, phi0 } = spiralFit.transformation
 const [w1, w2, w3] = spiralFit.liftedPlane.weights
 // Divide the unscaled affine zero set by its nonzero z coefficient.
 export const spiralPlane: FeaturePlane = {
@@ -46,21 +45,12 @@ const spiralWins = Object.entries(spiralFit.testBySplit).filter(([seed, test]) =
   experiment.spiral.degrees.every(model => test > model.scoresBySplit[seed as keyof typeof model.scoresBySplit][1]),
 ).length
 
-function featureMapping(degree: number) {
-  if (degree > 3) {
-    return String.raw`\phi_{${degree}}(x_1,x_2)=\left(x_1^i x_2^j\right)_{i,j\ge 0,\,1\le i+j\le ${degree}}`
+function polynomialScore(degree: number) {
+  if (degree === 1) return 'f(x_1,x_2)=w_1 x_1+w_2 x_2+b'
+  if (degree === 2) {
+    return 'f(x_1,x_2)=w_1 x_1+w_2 x_2+w_3 x_1^2+w_4 x_1x_2+w_5 x_2^2+b'
   }
-
-  const monomials: string[] = []
-  for (let total = 1; total <= degree; total++) {
-    for (let j = 0; j <= total; j++) {
-      const i = total - j
-      const x1 = i === 0 ? '' : i === 1 ? 'x_1' : `x_1^{${i}}`
-      const x2 = j === 0 ? '' : j === 1 ? 'x_2' : `x_2^{${j}}`
-      monomials.push(x1 + x2)
-    }
-  }
-  return String.raw`\phi_{${degree}}(x_1,x_2)=\left(${monomials.join(',\ ')}\right)`
+  return String.raw`f_{${degree}}(x_1,x_2)=b+\sum_{\substack{i,j\ge 0\\1\le i+j\le ${degree}}} w_{ij}x_1^i x_2^j`
 }
 
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`
@@ -147,7 +137,8 @@ export function PolynomialInvestigation({ dataset, degree, showTest, onDegreeCha
         ? 'The classes form a disk and a surrounding ring. Try degrees 1, 2, 5, 10, and 15 to see how much flexibility the classifier uses.'
         : 'The arms wind around one another. Compare degrees 1, 5, 10, 11, and 15 to see where a more expressive boundary helps.'}</p>
       <ExperimentMetrics model={model} showTest={showTest} />
-      <MathText tex={featureMapping(degree)} display accent />
+      <MathText tex={polynomialScore(degree)} display accent />
+      <p>The plotted boundary is <MathText tex={`f_{${degree}}(x_1,x_2)=0`} />.</p>
     </div>
   </div>
 }
@@ -187,10 +178,10 @@ export function SpiralAwareInvestigation({ showTest, onRevealChange }: {
     </div>
     <div className="spiral-aware-summary">
       <div>
-        <p>A spiral’s shape depends on both how far you are from the origin and how far you’ve rotated around it.</p>
+        <p>Radius measures distance from the center, and angle measures rotation around it.</p>
         <MathText tex={String.raw`r=\sqrt{x_1^2+x_2^2},\quad \theta=\operatorname{atan2}(x_2,x_1)`} display />
         <MathText tex={String.raw`z=\cos(\theta-kr-\phi_0),\quad \phi(x)=(x_1,x_2,z)`} display accent />
-        <p>Subtracting the winding term <MathText tex="kr" /> leaves the two arms about half a turn apart. The cosine maps them toward opposite signs.</p>
+        <p>Subtracting the expected winding and reference phase leaves the two arms roughly half a turn apart, and cosine maps them toward positive and negative heights that are easier to separate. The original coordinates stay the same, and the added height uses the displayed cosine with a small adjustment near the origin.</p>
       </div>
       <div>
         <ExperimentMetrics model={spiralFit} showTest={showTest} />
@@ -215,13 +206,15 @@ export function Chapter6() {
     <p>Simple features fell short on the spirals. Does adding more help a linear classifier generalize? We expect extra flexibility to improve the training fit and potentially hurt accuracy on unseen points.</p>
     <details className="investigation-method">
       <summary>How we ran the investigation</summary>
-      <p>Each synthetic dataset has {experiment.spiral.observations.length} noisy observations, with {trainingCount} for training and {experiment.spiral.observations.length - trainingCount} held out. We show polynomial degrees {firstDegree}–{lastDegree} and standardize features using training data only.</p>
-      <p>Unregularized least squares fits the score <MathText tex={String.raw`f(x)=w^T\phi(x)+b`} /> by minimizing squared errors against labels <MathText tex="-1" /> and <MathText tex="+1" />. Positive scores predict Class 1. Zero and negative scores predict Class 0. Polynomial degree determines the feature count <MathText tex={String.raw`D(d)=\frac{(d+1)(d+2)}{2}-1`} />, excluding the intercept.</p>
-      <p>The {splitCount} splits reuse the same noisy observations. High-degree least squares can be ill-conditioned. The key comparisons were stable under the tested SVD cutoffs. The spiral-aware feature assumes roughly constant winding, a shared center, and a half-turn offset between arms.</p>
-      <p>The spiral-aware parameters were fitted using training observations. For the displayed split, <MathText tex={String.raw`k=${k.toFixed(4)},\quad\phi_0=${phi0.toFixed(4)}`} />.
-          Inside radius <MathText tex={String(spiralFit.originRadius)} />, scale the cosine by{' '}
-          <MathText tex={String.raw`\frac{r}{${spiralFit.originRadius}}`} />. The origin maps to <MathText tex="z=0" />.</p>
+      <p>Each dataset contains {experiment.spiral.observations.length} noisy observations, with {trainingCount} for training and {experiment.spiral.observations.length - trainingCount} for testing. Earlier, you positioned the boundary by hand. Here, the computer learns the weights and intercept from the training examples.</p>
+      <p>Blue points have target <MathText tex="-1" /> and orange points have target <MathText tex="+1" />. Least squares minimizes the sum of squared differences between the scores and these targets.</p>
+      <MathText tex={String.raw`f(x)=w^T\phi(x)+b,\qquad \min_{w,b}\sum_{i\in\mathrm{train}}\bigl(f(x_i)-t_i\bigr)^2`} display />
+      <p>Positive scores predict Class 1. Zero and negative scores predict Class 0. Earlier plane exercises assign zero to Class 1.</p>
+      <p>We vary the features while using the same training procedure. We standardize features using only the training observations and apply no explicit regularization. We repeat the comparison across {splitCount} splits of the same observations to see how much the results depend on which points are held out.</p>
+      <p>These datasets are synthetic, and high-degree least squares can be numerically unstable. The main comparisons were stable under the numerical checks we ran. The spiral-aware feature assumes a shared center, roughly constant winding, and a half-turn offset between arms.</p>
     </details>
+    <p>We can systematically add polynomial features to the original coordinates. Increasing the degree adds higher powers and interactions, giving the classifier more flexibility.</p>
+    <p>At degree two, the polynomial model can weight <MathText tex="x_1^2" /> and <MathText tex="x_2^2" /> independently and use <MathText tex="x_1x_2" />. The earlier radial lift adds one feature, <MathText tex="x_1^2+x_2^2" />.</p>
     <section className="investigation-stage" aria-labelledby="circles-investigation-heading">
       <h3 id="circles-investigation-heading">Let’s start with something familiar.</h3>
       <PolynomialStage dataset="circles" />

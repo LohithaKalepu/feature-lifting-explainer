@@ -45,7 +45,7 @@ export function Chapter4() {
   return <section id="chapter-4" aria-label="Chapter 4 — Apply Your Understanding">
     <p className="eyebrow">Chapter 4 — Apply Your Understanding</p>
     <TiltChallenge />
-    <p>Tilting the plane moves the center of the circle. The next challenge asks you to choose a feature that fits a different pattern.</p>
+    <p>When the projected boundary is a circle, tilting the plane shifts its center. The next challenge asks you to choose a feature that fits a different pattern.</p>
     <XorChallenge />
     <p className="chapter-handoff">Different patterns require different transformations. But can feature lifting solve every classification problem?</p>
   </section>
@@ -59,7 +59,7 @@ function TiltChallenge() {
   return <section aria-labelledby="tilt-heading">
     <h2 id="tilt-heading">Exercise 1 — The Tilt Challenge</h2>
     <p>In the previous example, adjusting the plane's height was enough to separate the classes. But what happens when the data is shifted away from the origin?</p>
-    <p>Changing the height makes the circular boundary larger or smaller, but doesn't move its center. To shift the boundary, we can also tilt the plane.</p>
+    <p>When the plane cuts the surface in a circle, changing its height changes the radius while the center stays put. To shift the center, we can tilt the plane.</p>
     <div className="plot-workspace">
       <fieldset className="tilt-toolbar plot-controls">
         <legend>Plane controls</legend>

@@ -65,7 +65,7 @@ export function Chapter3() {
     <section className="explanation" aria-labelledby="intersection-heading">
       <h3 id="intersection-heading">How Does a Flat Plane Create a Circle?</h3>
       <p>The separating plane is flat. So why does the decision boundary look curved in the original 2D space?</p>
-      <p>The horizontal plane cuts through the curved feature surface. Where the two surfaces meet, they form a circle. When we look at that intersection in the original 2D space, we see a circular decision boundary.</p>
+      <p>Above the bottom of the paraboloid, the horizontal plane intersects the surface in a circle that projects to a circular decision boundary in 2D. At the bottom, the intersection is a single point. Below the bottom, there is no intersection.</p>
       <p>Feature surface <MathText tex="z = x_1^2 + x_2^2" /></p>
       <p>Separating plane <MathText tex="z = c" /></p>
       <p>At the intersection <MathText tex="x_1^2 + x_2^2 = c" accent /></p>
@@ -92,7 +92,7 @@ export function Chapter3() {
             <MathText tex="0x_1 + 0x_2 + 1z - c = z - c" display />
           </li>
         </ol>
-        <p>The classifier uses a linear combination of the transformed features. Its boundary is a flat plane in 3D, even though it appears as a circle in the original 2D space.</p>
+        <p>The classifier uses a linear combination of the transformed features. Its boundary is a flat plane in 3D, and its intersection projects to a circle in the original 2D space when the plane lies above the bottom of the paraboloid.</p>
       </section>
     </div>
     <p className="chapter-handoff">Now that you've seen how a flat plane creates a curved boundary, can you apply the idea yourself?</p>

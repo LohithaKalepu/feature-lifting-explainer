@@ -10,6 +10,17 @@ describe('continuous story', () => {
     expect(markup.match(/id="chapter-\d"/g)).toEqual(['id="chapter-1"', 'id="chapter-2"', 'id="chapter-3"', 'id="chapter-4"', 'id="chapter-5"', 'id="chapter-6"'])
   })
 
+  it('keeps both scatterplot axis labels in the same SVG coordinate space as their axes', () => {
+    const markup = renderToStaticMarkup(<App />)
+    const plots = [...markup.matchAll(/<figure class="plot"><svg[^>]*>(.*?)<\/svg>/g)]
+    expect(plots).toHaveLength(10)
+    for (const [, svg] of plots) {
+      expect(svg).not.toContain('<foreignObject')
+      expect(svg).toContain('<text class="axis-label" x="466" y="254">x<tspan dx="1" dy="3" class="axis-subscript">1</tspan></text>')
+      expect(svg).toContain('<text class="axis-label" x="250" y="32" text-anchor="middle">x<tspan dx="1" dy="3" class="axis-subscript">2</tspan></text>')
+    }
+  })
+
   it('follows the challenge with the explanation and Chapter 2 without a reveal action', () => {
     const markup = renderToStaticMarkup(<App />)
     const challenge = markup.indexOf('Can a straight line separate')

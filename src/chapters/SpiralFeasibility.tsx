@@ -18,7 +18,7 @@ export function SpiralFeasibility() {
       <table>
         <caption>Can a linear plane perfectly separate these spiral observations?</caption>
         <thead>
-          <tr><th scope="col">Transformation</th><th scope="col">Feature</th><th scope="col">Audit result</th></tr>
+          <tr><th scope="col">Transformation</th><th scope="col">Feature</th><th scope="col">Perfect separation possible?</th></tr>
         </thead>
         <tbody>
           {results.transformations.map(result => <tr key={result.id}>
@@ -30,7 +30,8 @@ export function SpiralFeasibility() {
       </table>
       <details>
         <summary>How we checked</summary>
-        <p>For <MathText tex="f(x) = w_1 x_1 + w_2 x_2 + w_3 g(x_1, x_2) + b" />, the solver varied all three weights and the intercept to look for <MathText tex="y_i f(x_i) \ge 1" /> for every observation, where <MathText tex="y" /> is <MathText tex="+1" /> for Class 1 and <MathText tex="-1" /> for Class 0. Any strict separator for a finite dataset can be scaled to meet this unit-margin constraint. An infeasible result means no coefficients satisfy it.</p>
+        <p>We used a mathematical solver to check whether any separating plane could place every blue point strictly on one side and every orange point strictly on the other.</p>
+        <p>The solver checks whether any choice of plane position and orientation satisfies these constraints. For each of the three tested transformations, no such plane exists for these observations. A different feature representation would be needed to separate these observations perfectly with a plane.</p>
       </details>
     </section>
     <section className="explanation" aria-labelledby="expressivity-heading">

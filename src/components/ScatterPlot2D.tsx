@@ -1,4 +1,3 @@
-import { MathText } from './MathText'
 import { memo, useId, type ReactNode } from 'react'
 import type { Boundary, Bounds, DataPoint, Point2D, PointAppearance } from '../types'
 import { classColors, intersectionColor, plotColors } from './classColors'
@@ -55,12 +54,12 @@ export const ScatterPlot2D = memo(function ScatterPlot2D({ points, boundary, cir
         const p = toSvg({ x: tick, y: tick }, bounds, size, padding)
         return <g key={tick} className="tick"><text x={p.x} y={size - padding + 18} textAnchor="middle">{tick}</text><text x={padding - 10} y={p.y + 4} textAnchor="end">{tick}</text></g>
       })}
-      <foreignObject x={size - padding - 32} y={size - 28} width="32" height="28" className="axis-label">
-        <div className="axis-symbol axis-symbol-end"><MathText tex="x_1" /></div>
-      </foreignObject>
-      <foreignObject x={padding} y={padding - 30} width="32" height="28" className="axis-label">
-        <div className="axis-symbol"><MathText tex="x_2" /></div>
-      </foreignObject>
+      <text className="axis-label" x={size - padding + 8} y={origin.y + 4}>
+        x<tspan dx="1" dy="3" className="axis-subscript">1</tspan>
+      </text>
+      <text className="axis-label" x={origin.x} y={padding - 10} textAnchor="middle">
+        x<tspan dx="1" dy="3" className="axis-subscript">2</tspan>
+      </text>
       {(circle || hasProjectedPaths) && <>
         <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
           <rect x={padding} y={padding} width={size - 2 * padding} height={size - 2 * padding} />

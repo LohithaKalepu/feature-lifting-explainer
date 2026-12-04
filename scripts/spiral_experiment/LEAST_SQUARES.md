@@ -16,3 +16,9 @@ The command creates `src/data/spiral_least_squares_experiment.json` and `src/dat
 - Extract the actual score-zero contours on the original spiral grid, 513 × 513 over [−3.2, 3.2]². The shared contour routine verifies the relative vertex residual and the width of the sign-changing edge bracket. It records contour length and count on the fixed grid. Straight segments between vertices approximate the fitted contour. For the spiral-aware model, the script independently checks the unscaled plane against the standardized score, every predicted label, and all saved contour vertices.
 
 The polynomial file includes shared observations and `degrees`, with extra split records under `robustness`. The spiral-aware file includes a `fits` array, one record per seed, with true and predicted class, original coordinates, derived height, and membership for each observation. Its `liftedPlane` describes `weights · (x1,x2,z) + intercept = 0` in unscaled coordinates. Accuracies and gaps are fractions, and MSE uses the raw ±1-target score. The four splits reuse one noisy sample.
+
+## Chapter 6 display notes
+
+The polynomial equations use symbolic coefficients in the original input coordinates. Affine standardization of the monomial columns can be absorbed into their weights and the intercept. The saved contours trace the fitted score’s zero set in those coordinates.
+
+The main split uses the fitted spiral parameters k ≈ 5.6484 and φ₀ ≈ 1.2010. Exact parameters are in the spiral-aware export. For 0 < r < 0.05, multiply the displayed cosine by r/0.05. At the origin, the lifted height is zero. See [the circles fitting protocol](../circles_experiment/LEAST_SQUARES.md) for retained condition numbers and numerical rank diagnostics.

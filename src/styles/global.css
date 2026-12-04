@@ -44,8 +44,8 @@ p { margin: 0 0 14px; }
 svg { display: block; width: 100%; height: auto; }
 .tick { font-variant-numeric: tabular-nums; }
 .tick { font-size: 13px; fill: var(--secondary); }
-.axis-label { font-size: 16px; color: var(--text); pointer-events: none; }
-.axis-symbol-end { text-align: right; }
+.axis-label { font: italic 16px KaTeX_Math, Georgia, serif; fill: var(--text); pointer-events: none; }
+.axis-subscript { font: normal 11px KaTeX_Main, Georgia, serif; }
 .axis-label-3d { color: var(--text); font-weight: 600; white-space: nowrap; text-shadow: 0 0 3px var(--plot-bg); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--secondary); font-size: .85rem; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }

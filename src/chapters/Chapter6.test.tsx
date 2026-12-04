@@ -23,7 +23,8 @@ describe('polynomial investigation', () => {
     expect(markup.match(/<dt>Test accuracy<\/dt><dd>—<\/dd>/g)).toHaveLength(3)
     expect(markup.match(/<dt>Generalization gap<\/dt><dd>—<\/dd>/g)).toHaveLength(3)
     expect(markup).not.toContain('<select')
-    expect(markup).not.toMatch(/log loss|logistic regression|regularization/i)
+    expect(markup).not.toMatch(/log loss|logistic regression/i)
+    expect(markup).toContain('apply no explicit regularization')
     expect(markup).toContain('Lifted 3D space')
     expect(markup.match(/<circle /g)).toHaveLength(630)
     expect(plotMarkup(markup)).not.toContain('class="misclassified-marker"')
@@ -45,7 +46,10 @@ describe('polynomial investigation', () => {
     const gap = model.generalizationGap * 100
     const gapLabel = Math.abs(gap) < 0.05 ? '0.0' : `${gap > 0 ? '+' : ''}${gap.toFixed(1)}`
     expect(markup).toContain(`<dt>Generalization gap</dt><dd>${gapLabel} pp</dd>`)
-    expect(markup).toContain(String.raw`\phi_{${model.degree}}(x_1,x_2)`)
+    expect(markup).toContain(`f_{${model.degree}}(x_1,x_2)=0`)
+    if (model.degree === 1) expect(markup).toContain('f(x_1,x_2)=w_1 x_1+w_2 x_2+b')
+    if (model.degree === 2) expect(markup).toContain('w_3 x_1^2+w_4 x_1x_2+w_5 x_2^2')
+    if (model.degree > 2) expect(markup).toContain(String.raw`\sum_{\substack{i,j\ge 0\\1\le i+j\le ${model.degree}}}`)
     expect(plot.match(/<circle /g)).toHaveLength(300)
     expect(plot.match(/stroke-width="1.7"/g)).toHaveLength(90)
     const shownObservations = ['train', 'test'].flatMap(split =>

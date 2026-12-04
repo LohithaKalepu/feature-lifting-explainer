@@ -13,7 +13,7 @@ export function FeatureLiftingIntroduction() {
     <section aria-labelledby="derived-feature-heading">
       <h3 id="derived-feature-heading">A derived feature</h3>
       <p>Given a number <MathText tex="x" />, we can calculate <MathText tex="x^2" />. We haven’t changed <MathText tex="x" />; we’ve calculated something additional from it.</p>
-      <MathText tex="x \to x^2" display accent />
+      <MathText tex="x \mapsto (x, x^2)" display accent />
       <dl className="scalar-example">
         <div><dt>Original value</dt><dd><MathText tex={String.raw`x = ${x}`} /></dd></div>
         <div><dt>Derived value</dt><dd><MathText tex={String.raw`x^2 = ${x ** 2}`} /></dd></div>
