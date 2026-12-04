@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('continuous story', () => {
-  it('renders all five chapters initially without a chapter navigation bar', () => {
+  it('renders all six chapters initially without a chapter navigation bar', () => {
     const markup = renderToStaticMarkup(<App />)
     expect(markup).not.toContain('aria-label="Chapter progress"')
     expect(markup).not.toMatch(/href="#chapter-\d"/)
-    expect(markup.match(/id="chapter-\d"/g)).toEqual(['id="chapter-1"', 'id="chapter-2"', 'id="chapter-3"', 'id="chapter-4"', 'id="chapter-5"'])
+    expect(markup.match(/id="chapter-\d"/g)).toEqual(['id="chapter-1"', 'id="chapter-2"', 'id="chapter-3"', 'id="chapter-4"', 'id="chapter-5"', 'id="chapter-6"'])
   })
 
   it('follows the challenge with the explanation and Chapter 2 without a reveal action', () => {
@@ -34,8 +34,8 @@ describe('continuous story', () => {
     const lifting = chapter.indexOf('id="lifting-progress"')
     expect(lifting).toBeGreaterThan(selector)
     expect(plots).toBeGreaterThan(lifting)
-    expect(chapter.slice(selector, plots)).toContain('All points lie on <strong>z = 0</strong>')
-    expect(chapter).toMatch(/<button[^>]+aria-pressed="true">Original \(z = 0\)/)
+    expect(chapter.slice(selector, plots)).toMatch(/All points lie on .*?<annotation encoding="application\/x-tex">z = 0<\/annotation>/)
+    expect(chapter).toMatch(/<button[^>]+aria-label="Original \(z = 0\)"[^>]+aria-pressed="true">Original/)
   })
 
   it('puts the XOR explanation and transition before Chapter 5 without progression buttons', () => {
@@ -69,6 +69,21 @@ describe('continuous story', () => {
     expect(results).toContain('<details><summary>How we checked</summary>')
     expect(results.indexOf('</section>')).toBeGreaterThan(results.indexOf('</details>'))
     expect(expressivity).toBeGreaterThan(generalPlane)
-    expect(conclusion).toBeGreaterThan(expressivity)
+    const investigation = chapter.indexOf('id="chapter-6"')
+    expect(investigation).toBeGreaterThan(expressivity)
+    const prediction = chapter.indexOf('We expect extra flexibility')
+    const interactive = chapter.indexOf('id="circles-polynomial-degree"')
+    const polynomialFindings = chapter.indexOf('id="polynomial-findings-heading"')
+    const spiralInteractive = chapter.indexOf('id="spiral-polynomial-degree"')
+    const spiralFindings = chapter.indexOf('id="spiral-findings-heading"')
+    const spiralAware = chapter.indexOf('id="spiral-aware-heading"')
+    expect(prediction).toBeGreaterThan(investigation)
+    expect(interactive).toBeGreaterThan(prediction)
+    expect(chapter.slice(0, interactive)).not.toMatch(/92\.2%|97\.8%/)
+    expect(polynomialFindings).toBeGreaterThan(interactive)
+    expect(spiralInteractive).toBeGreaterThan(polynomialFindings)
+    expect(spiralFindings).toBeGreaterThan(spiralInteractive)
+    expect(spiralAware).toBeGreaterThan(spiralFindings)
+    expect(conclusion).toBeGreaterThan(spiralAware)
   })
 })

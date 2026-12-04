@@ -1,3 +1,4 @@
+import { MathText } from '../components/MathText'
 import { ScatterPlot2D } from '../components/ScatterPlot2D'
 import { classColors, intersectionColor } from '../components/classColors'
 import { concentricDataset } from '../data/datasets'
@@ -18,7 +19,7 @@ export function LinearityComparison({ points, height, radius }: {
     <section>
       <h4>Curved boundary in original space</h4>
       <ScatterPlot2D points={concentricDataset} circularRadius={radius ?? undefined} />
-      <p><span className="lifting-equation equation-accent">x₁² + x₂² = c</span></p>
+      <p><MathText tex="x_1^2 + x_2^2 = c" display accent /></p>
     </section>
     <section>
       <h4>Flat boundary in transformed space</h4>
@@ -32,7 +33,7 @@ export function LinearityComparison({ points, height, radius }: {
           })}
         </svg>
       </figure>
-      <p><span className="lifting-equation equation-accent">z = c</span></p>
+      <p><MathText tex="z = c" display accent /></p>
     </section>
   </div>
 }

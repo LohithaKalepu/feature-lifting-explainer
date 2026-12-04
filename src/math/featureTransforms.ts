@@ -6,6 +6,7 @@ export type HeightFunction = (x1: number, x2: number) => number
 interface FeatureTransform {
   label: string
   expression: string
+  latex: string
   explanation: string
   height: HeightFunction
 }
@@ -14,24 +15,28 @@ export const featureTransforms = {
   original: {
     label: 'Original',
     expression: 'z = 0',
+    latex: String.raw`z = 0`,
     explanation: 'All points lie on z = 0. No additional feature has been introduced.',
     height: () => 0,
   },
   linear: {
     label: 'Linear',
     expression: 'z = x₁ + x₂',
+    latex: String.raw`z = x_1 + x_2`,
     explanation: 'The new feature is a linear combination of the original coordinates, placing the data on a tilted plane.',
     height: (x1, x2) => x1 + x2,
   },
   interaction: {
     label: 'Interaction',
     expression: 'z = x₁ * x₂',
+    latex: String.raw`z = x_1 \ast x_2`,
     explanation: 'The new feature captures the interaction between x1 and x2, producing a saddle-shaped surface.',
     height: (x1, x2) => x1 * x2,
   },
   radial: {
     label: 'Radial quadratic',
     expression: 'z = x₁² + x₂²',
+    latex: String.raw`z = x_1^2 + x_2^2`,
     explanation: 'The new feature measures squared distance from the origin. Points farther from the center rise higher, forming a bowl-shaped surface.',
     height: (x1, x2) => x1 ** 2 + x2 ** 2,
   },

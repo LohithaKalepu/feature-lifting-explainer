@@ -12,7 +12,6 @@
   --success: #187563;
   --body-font: system-ui, sans-serif;
   --heading-font: Georgia, 'Times New Roman', serif;
-  --math-font: ui-monospace, 'SF Mono', Consolas, monospace;
   font-family: var(--body-font);
   color: var(--text);
   background: var(--page-bg);
@@ -43,9 +42,10 @@ p { margin: 0 0 14px; }
 .dataset-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); align-items: start; }
 .plot { margin: 0; }
 svg { display: block; width: 100%; height: auto; }
-.tick, .axis-label, .axis-label-3d { font-family: var(--math-font); }
+.tick { font-variant-numeric: tabular-nums; }
 .tick { font-size: 13px; fill: var(--secondary); }
-.axis-label { font-size: 16px; fill: var(--text); }
+.axis-label { font-size: 16px; color: var(--text); pointer-events: none; }
+.axis-symbol-end { text-align: right; }
 .axis-label-3d { color: var(--text); font-weight: 600; white-space: nowrap; text-shadow: 0 0 3px var(--plot-bg); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--secondary); font-size: .85rem; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -173,11 +173,14 @@ button[aria-pressed="true"] { background: var(--selected-bg); border-color: var(
 
 .lifting-introduction { max-width: 760px; margin-bottom: clamp(24px, 4vw, 48px); }
 .lifting-introduction section { margin-top: clamp(24px, 4vw, 44px); }
-.lifting-equation, #chapter-5 tbody td:nth-child(2) { font-family: var(--math-font); font-weight: 400; color: var(--text); }
+.math-text .katex { font-size: 1em; }
+.math-display { display: block; max-inline-size: 100%; overflow-x: auto; }
+.math-display > .katex-display { margin: 0 0 .45em; text-align: start; }
+.math-display > .katex-display > .katex { text-align: inherit; }
 .equation-accent { color: var(--boundary); }
 .scalar-example { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 12px 0 0; }
-.scalar-example dt, .lifting-diagram-flow span:not(.lifting-equation) { color: var(--secondary); font-size: .875rem; }
-.scalar-example dd { margin: 2px 0 0; font-family: var(--math-font); }
+.scalar-example dt, .lifting-diagram-flow > div > span:not(.math-text) { color: var(--secondary); font-size: .875rem; }
+.scalar-example dd { margin: 2px 0 0; }
 .lifting-diagram { margin: 20px 0; padding-block: 16px; border-block: 1px solid var(--border); }
 .lifting-diagram-flow {
   display: grid;
@@ -189,7 +192,7 @@ button[aria-pressed="true"] { background: var(--selected-bg); border-color: var(
 .lifting-diagram-flow > div { display: grid; justify-items: center; gap: 3px; }
 .lifting-diagram-arrow svg { width: 48px; height: 20px; color: var(--boundary); }
 .lifting-diagram figcaption { margin-top: 16px; text-align: center; }
-.lifting-diagram figcaption span { display: inline-block; }
+.lifting-diagram figcaption .katex-display { text-align: center; }
 @media (max-width: 560px) {
   .lifting-diagram-flow { grid-template-columns: minmax(0, 1fr); }
   .lifting-diagram-arrow svg { transform: rotate(90deg); margin-block: 14px; }
@@ -224,7 +227,6 @@ button[aria-pressed="true"] { background: var(--selected-bg); border-color: var(
   .tilt-comparison .camera-actions { margin-top: 8px; }
 }
 
-.tilt-plot-end { block-size: 1px; }
 .tilt-toolbar {
   min-inline-size: 0;
   margin: 12px 0 0;
@@ -244,9 +246,6 @@ button[aria-pressed="true"] { background: var(--selected-bg); border-color: var(
 .tilt-toolbar-score strong { display: block; font-size: 1.75rem; line-height: 1.1; }
 .tilt-toolbar-score span { display: block; color: var(--secondary); }
 .tilt-plane-notes { margin-top: 14px; }
-@media (min-width: 900px) and (min-height: 650px) {
-  .tilt-toolbar[data-docked="true"] { position: sticky; bottom: 8px; z-index: 3; }
-}
 @media (max-width: 899px) {
   .tilt-toolbar-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
 }
@@ -256,7 +255,12 @@ button[aria-pressed="true"] { background: var(--selected-bg); border-color: var(
 .chapter-two-workspace > .lifting-controls p { margin-bottom: 6px; }
 .chapter-two-playback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .chapter-two-progress { flex: 1 1 210px; min-inline-size: 0; }
-.chapter-two-progress input[type=range] { display: block; min-height: 26px; margin: 2px 0 0; }
+.chapter-two-progress input[type=range], .plot-control-slider input[type=range] { display: block; min-height: 26px; margin: 2px 0 0; }
+
+.plot-workspace > .dataset-views { margin-top: 12px; }
+.plot-control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.plot-control-row p { margin: 0; }
+.plot-control-slider { flex: 1 1 210px; min-inline-size: 0; }
 
 .chapter-three-exploration {
   display: grid;
@@ -302,6 +306,18 @@ button[aria-pressed="true"] { background: var(--selected-bg); border-color: var(
     padding-block-end: 8px;
   }
 }
+@media (min-width: 701px) and (min-height: 560px),
+       (max-width: 700px) and (min-height: 700px) {
+  .plot-controls {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--page-bg);
+    border-bottom: 1px solid var(--border);
+    padding-block-end: 8px;
+  }
+}
+
 @media (max-width: 700px) and (min-height: 560px) {
   .chapter-three-water-workspace .lifting-controls {
     position: sticky;
@@ -311,4 +327,69 @@ button[aria-pressed="true"] { background: var(--selected-bg); border-color: var(
     border-bottom: 1px solid var(--border);
     padding-block-end: 8px;
   }
+}
+
+.investigation-stage { margin-block-start: clamp(28px, 5vw, 56px); }
+.investigation-method { color: var(--secondary); max-width: 72ch; }
+.investigation-method p { margin-block: 8px; }
+.polynomial-workspace {
+  display: grid;
+  grid-template-areas: "plot context";
+  --polynomial-plot-size: 560px;
+  grid-template-columns: minmax(0, var(--polynomial-plot-size)) minmax(0, 400px);
+  gap: 16px clamp(20px, 4vw, 48px);
+  align-items: start;
+}
+.polynomial-workspace-reversed {
+  grid-template-areas: "context plot";
+  grid-template-columns: minmax(0, 400px) minmax(0, var(--polynomial-plot-size));
+}
+.polynomial-plot { grid-area: plot; min-inline-size: 0; }
+.polynomial-context { grid-area: context; min-inline-size: 0; }
+.investigation-stage:has(> .polynomial-workspace) { margin-block-start: clamp(24px, 4vw, 40px); }
+.polynomial-controls { margin: 0 0 6px; }
+.polynomial-controls .experiment-reveal { margin-block-start: 4px; }
+.degree-landmarks {
+  position: relative;
+  margin-inline: 8px;
+  height: 1rem;
+  color: var(--muted);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+.degree-landmarks span { position: absolute; transform: translateX(-50%); }
+@media (min-width: 701px) {
+  .polynomial-workspace { --polynomial-plot-size: clamp(360px, calc(100svh - 225px), 560px); }
+}
+.experiment-reveal { display: inline-flex; align-items: center; gap: 6px; margin-block-start: 8px; }
+.experiment-reveal input { accent-color: var(--class-0); }
+.polynomial-metrics { margin-block: 12px; font-variant-numeric: tabular-nums; }
+.polynomial-metrics div { display: flex; justify-content: space-between; gap: 8px; }
+.polynomial-metrics dd { margin: 0; font-weight: 650; white-space: nowrap; }
+.training-key { background: var(--secondary); }
+.held-out-key { border: 1.5px solid var(--secondary); border-radius: 50%; }
+.misclassified-key { color: var(--text); font-size: 1rem; font-style: normal; line-height: 1; }
+.misclassified-marker { fill: none; stroke: var(--text); stroke-width: 1.5; }
+
+.spiral-aware-stage { max-width: 1040px; margin-inline: auto; }
+.spiral-aware-stage > h3, .spiral-aware-controls { text-align: center; }
+.spiral-aware-controls { margin-block-end: 12px; }
+.spiral-experiment-plots { gap: clamp(12px, 2vw, 24px); }
+.spiral-experiment-plots h4 { margin: 0 0 8px; }
+.spiral-aware-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px clamp(20px, 4vw, 48px);
+  margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+  .polynomial-workspace, .polynomial-workspace-reversed {
+    grid-template-areas: "plot" "context";
+    grid-template-columns: minmax(0, 560px);
+  }
+  .polynomial-controls, .spiral-aware-controls { position: static; }
+  .spiral-aware-summary { grid-template-columns: minmax(0, 1fr); }
 }

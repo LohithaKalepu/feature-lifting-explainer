@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type MutableRefObject, type RefObject } from 'react'
-import { OrbitControls } from '@react-three/drei'
+import { Billboard, Line, OrbitControls } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import { BackSide, MathUtils, OrthographicCamera, Vector3 } from 'three'
 import { toWorldPosition, type Coordinates3D, type DataPoint3D } from '../math/coordinates3D'
@@ -12,6 +12,7 @@ import { SeparatingPlane3D } from './SeparatingPlane3D'
 import type { FeaturePlane } from '../math/featureClassifier'
 import { TiltedPlane3D } from './TiltedPlane3D'
 import { WaterSurface3D } from './WaterSurface3D'
+import type { PointAppearance } from '../types'
 
 type OrbitControlsRef = RefObject<ComponentRef<typeof OrbitControls>>
 
@@ -38,7 +39,7 @@ interface CameraSnapshot {
   preset?: { view: CameraPreset }
 }
 
-function PlotCamera({ controls, radius, minZ, maxZ, targetHeight, preset, savedCamera, bowlView, focusTilt, focusClassifier, focusXor }: {
+function PlotCamera({ controls, radius, minZ, maxZ, targetHeight, viewDirectionOverride, preset, savedCamera, bowlView, focusTilt, focusClassifier, focusXor }: {
   controls: OrbitControlsRef
   savedCamera: MutableRefObject<CameraSnapshot | undefined>
   bowlView: boolean
@@ -49,6 +50,7 @@ function PlotCamera({ controls, radius, minZ, maxZ, targetHeight, preset, savedC
   minZ: number
   maxZ: number
   targetHeight?: number
+  viewDirectionOverride?: Vector3
   preset?: { view: CameraPreset }
 }) {
   const camera = useThree(state => state.camera)
@@ -63,9 +65,9 @@ function PlotCamera({ controls, radius, minZ, maxZ, targetHeight, preset, savedC
     ? xorCameraDistance(radius, halfHeight, halfFov)
     : 1.08 * boundingRadius / Math.sin(halfFov)
 
-  const direction = focusXor ? xorViewDirection : focusClassifier ? classifierViewDirection : focusTilt ? tiltViewDirection : bowlView && (!preset || preset.view === 'Perspective')
+  const direction = viewDirectionOverride ?? (focusXor ? xorViewDirection : focusClassifier ? classifierViewDirection : focusTilt ? tiltViewDirection : bowlView && (!preset || preset.view === 'Perspective')
     ? bowlViewDirection
-    : preset ? cameraPresets[preset.view] : viewDirection
+    : preset ? cameraPresets[preset.view] : viewDirection)
   let viewRadius = boundingRadius
   if (preset?.view === 'Top View') {
     viewRadius = radius
@@ -139,7 +141,7 @@ function xorCameraDistance(radius: number, halfHeight: number, halfFov: number) 
   return distance
 }
 
-export function ScatterPlot3D({ points, radius = 3, surface, progress = 1, selectedId, onSelect, tiltedPlane, planeHeight, minimumPlaneHeight, maximumPlaneHeight, intersection, water, showCameraPresets = false, bowlView = false, focusTilt = false, focusClassifier = false, focusXor = false, cameraTargetHeight }: {
+export function ScatterPlot3D({ points, radius = 3, surface, progress = 1, selectedId, onSelect, tiltedPlane, planeHeight, minimumPlaneHeight, maximumPlaneHeight, intersection, water, showCameraPresets = false, bowlView = false, focusTilt = false, focusClassifier = false, focusXor = false, cameraTargetHeight, cameraViewDirection, pointAppearance }: {
   points: readonly DataPoint3D[]
   radius?: number
   surface?: FeatureSurfaceData
@@ -155,6 +157,8 @@ export function ScatterPlot3D({ points, radius = 3, surface, progress = 1, selec
   focusClassifier?: boolean
   focusXor?: boolean
   cameraTargetHeight?: number
+  cameraViewDirection?: Vector3
+  pointAppearance?: PointAppearance
   progress?: number
   selectedId?: string
   onSelect?: (id: string) => void
@@ -200,6 +204,7 @@ export function ScatterPlot3D({ points, radius = 3, surface, progress = 1, selec
         {intersection && <IntersectionCurve3D points={intersection} lineWidth={focusTilt ? 3.75 : focusClassifier || bowlView ? 3.25 : undefined} />}
         {points.map(point => {
           const selected = point.id === selectedId
+          const appearance = pointAppearance?.get(point.id)
           return <group key={point.id} position={toWorldPosition(observationAtProgress(point, progress))}>
             <mesh renderOrder={2} scale={selected ? 1.5 : focusTilt || focusClassifier || focusXor ? 1.6 : 1} onClick={onSelect && (event => {
               if (event.delta > 3) return
@@ -208,15 +213,19 @@ export function ScatterPlot3D({ points, radius = 3, surface, progress = 1, selec
             })}>
               <sphereGeometry args={markerSize} />
               {/* Draw markers after the translucent surface to preserve their class colors. */}
-              <meshBasicMaterial color={classColors[point.label]} transparent />
+              <meshBasicMaterial color={classColors[point.label]} wireframe={appearance?.hollow} transparent />
             </mesh>
+            {appearance?.misclassified && <Billboard position={[0, 0.14, 0]}>
+              <Line points={[[-0.04, -0.04, 0], [0.04, 0.04, 0]]} color={plotColors.selection} lineWidth={1.5} />
+              <Line points={[[-0.04, 0.04, 0], [0.04, -0.04, 0]]} color={plotColors.selection} lineWidth={1.5} />
+            </Billboard>}
             {selected && <mesh renderOrder={1} scale={1.85}>
               <sphereGeometry args={markerSize} />
               <meshBasicMaterial color={plotColors.selection} side={BackSide} transparent />
             </mesh>}
           </group>
         })}
-        <PlotCamera controls={controls} savedCamera={savedCamera} radius={radius} minZ={minZ} maxZ={maxZ} targetHeight={cameraTargetHeight}
+        <PlotCamera controls={controls} savedCamera={savedCamera} radius={radius} minZ={minZ} maxZ={maxZ} targetHeight={cameraTargetHeight} viewDirectionOverride={cameraViewDirection}
           preset={showCameraPresets ? preset : undefined} bowlView={bowlView} focusTilt={focusTilt} focusClassifier={focusClassifier} focusXor={focusXor} />
       </Canvas>}
     </div>
