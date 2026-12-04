@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { MathText } from '../components/MathText'
+import { useState } from 'react'
 import { ScatterPlot2D } from '../components/ScatterPlot2D'
 import { ScatterPlot3D } from '../components/ScatterPlot3D'
 import { shiftedConcentricDataset } from '../data/datasets'
@@ -52,32 +53,6 @@ export function Chapter4() {
 
 function TiltChallenge() {
   const [plane, setPlane] = useState<FeaturePlane>(initialPlane)
-  const plotEnd = useRef<HTMLDivElement>(null)
-  const toolbar = useRef<HTMLFieldSetElement>(null)
-  const [canDock, setCanDock] = useState(false)
-
-  useEffect(() => {
-    const end = plotEnd.current
-    const controls = toolbar.current
-    if (!end || !controls) return
-
-    let observer: IntersectionObserver | undefined
-    const resize = new ResizeObserver(() => {
-      observer?.disconnect()
-      // Only dock when the whole toolbar fits below the plots and their camera controls.
-      const clearance = Math.ceil(controls.getBoundingClientRect().height) + 12
-      observer = new IntersectionObserver(([entry]) => setCanDock(entry.isIntersecting), {
-        rootMargin: `0px 0px -${clearance}px 0px`,
-      })
-      observer.observe(end)
-    })
-    resize.observe(controls)
-    return () => {
-      resize.disconnect()
-      observer?.disconnect()
-    }
-  }, [])
-
   const { center, radius: boundaryRadius, radiusSquared, points: intersection } = tiltedIntersection(plane)
   const { correct, total, accuracy } = classificationSummary(points, point => featurePlaneScore(point, plane))
 
@@ -85,7 +60,30 @@ function TiltChallenge() {
     <h2 id="tilt-heading">Exercise 1 — The Tilt Challenge</h2>
     <p>In the previous example, adjusting the plane's height was enough to separate the classes. But what happens when the data is shifted away from the origin?</p>
     <p>Changing the height makes the circular boundary larger or smaller, but doesn't move its center. To shift the boundary, we can also tilt the plane.</p>
-    <div className="tilt-docking-region">
+    <div className="plot-workspace">
+      <fieldset className="tilt-toolbar plot-controls">
+        <legend>Plane controls</legend>
+        <div className="tilt-toolbar-row">
+          <div>
+            <label htmlFor="tilt-intercept">Plane height, <MathText tex={String.raw`c = ${plane.c.toFixed(2)}`} /></label>
+            <input id="tilt-intercept" aria-label="Plane height c" type="range" min={minimumIntercept} max={maximumIntercept} step={0.05} value={plane.c}
+              onChange={event => setPlane({ ...plane, c: event.target.valueAsNumber })} />
+          </div>
+          <div>
+            <label htmlFor="tilt-x1">Tilt along <MathText tex="x_1" />, <MathText tex={String.raw`a = ${plane.a.toFixed(2)}`} /></label>
+            <input id="tilt-x1" aria-label="Tilt along x₁, a" type="range" min={-maxTiltX1} max={maxTiltX1} step={0.05} value={plane.a}
+              onChange={event => setPlane({ ...plane, a: event.target.valueAsNumber })} />
+          </div>
+          <div>
+            <label htmlFor="tilt-x2">Tilt along <MathText tex="x_2" />, <MathText tex={String.raw`b = ${plane.b.toFixed(2)}`} /></label>
+            <input id="tilt-x2" aria-label="Tilt along x₂, b" type="range" min={-maxTiltX2} max={maxTiltX2} step={0.05} value={plane.b}
+              onChange={event => setPlane({ ...plane, b: event.target.valueAsNumber })} />
+          </div>
+          <p className="tilt-toolbar-score" aria-live="polite" aria-atomic="true">Classification accuracy <strong>{(100 * accuracy).toFixed(1)}%</strong>
+            <span>{correct} of {total} correctly classified</span>
+          </p>
+        </div>
+      </fieldset>
       <div className="dataset-views">
         <section>
           <h3>Shifted dataset in 2D</h3>
@@ -99,45 +97,21 @@ function TiltChallenge() {
             intersection={intersection} focusTilt cameraTargetHeight={cameraTargetHeight} />
         </section>
       </div>
-      <div ref={plotEnd} className="tilt-plot-end" aria-hidden="true" />
-      <fieldset ref={toolbar} className="tilt-toolbar" data-docked={canDock}>
-        <legend>Plane controls</legend>
-        <div className="tilt-toolbar-row">
-          <div>
-            <label htmlFor="tilt-intercept">Plane height, c = {plane.c.toFixed(2)}</label>
-            <input id="tilt-intercept" type="range" min={minimumIntercept} max={maximumIntercept} step={0.05} value={plane.c}
-              onChange={event => setPlane({ ...plane, c: event.target.valueAsNumber })} />
-          </div>
-          <div>
-            <label htmlFor="tilt-x1">Tilt along x₁, a = {plane.a.toFixed(2)}</label>
-            <input id="tilt-x1" type="range" min={-maxTiltX1} max={maxTiltX1} step={0.05} value={plane.a}
-              onChange={event => setPlane({ ...plane, a: event.target.valueAsNumber })} />
-          </div>
-          <div>
-            <label htmlFor="tilt-x2">Tilt along x₂, b = {plane.b.toFixed(2)}</label>
-            <input id="tilt-x2" type="range" min={-maxTiltX2} max={maxTiltX2} step={0.05} value={plane.b}
-              onChange={event => setPlane({ ...plane, b: event.target.valueAsNumber })} />
-          </div>
-          <p className="tilt-toolbar-score" aria-live="polite" aria-atomic="true">Classification accuracy <strong>{(100 * accuracy).toFixed(1)}%</strong>
-            <span>{correct} of {total} correctly classified</span>
-          </p>
-        </div>
-      </fieldset>
     </div>
     <div className="tilt-plane-notes">
-      <p>Plane <span className="lifting-equation">z = a·x₁ + b·x₂ + c</span>, with (a, b, c) = ({plane.a.toFixed(2)}, {plane.b.toFixed(2)}, {plane.c.toFixed(2)}).</p>
-      <p>Projected boundary <span className="lifting-equation equation-accent">(x₁ − a/2)² + (x₂ − b/2)² = c + (a² + b²)/4 = {radiusSquared.toFixed(3)}</span>.</p>
+      <p>Plane <MathText tex="z = a\cdot x_1 + b\cdot x_2 + c" />, with <MathText tex={String.raw`(a, b, c) = \left(${plane.a.toFixed(2)}, ${plane.b.toFixed(2)}, ${plane.c.toFixed(2)}\right)`} />.</p>
+      <p>Projected boundary <MathText tex={String.raw`\left(x_1-\frac{a}{2}\right)^2+\left(x_2-\frac{b}{2}\right)^2=c+\frac{a^2+b^2}{4}=${radiusSquared.toFixed(3)}`} display accent />.</p>
       {boundaryRadius === null
         ? <p>The plane has no real intersection with the paraboloid at these settings.</p>
-        : <p>Boundary center ({center.x.toFixed(3)}, {center.y.toFixed(3)}), radius {boundaryRadius.toFixed(3)}.
+        : <p>Boundary center <MathText tex={String.raw`(${center.x.toFixed(3)}, ${center.y.toFixed(3)})`} />, radius <MathText tex={String.raw`${boundaryRadius.toFixed(3)}`} />.
           {boundaryRadius === 0 && ' The intersection is a single point.'}</p>}
       <h3>How Does the Tilted Plane Classify Points?</h3>
-      <p><span className="lifting-equation">f(x) = (x₁² + x₂²) − (ax₁ + bx₂ + c)</span><br />
-        <span className="math-caption">Point height (x₁² + x₂²) − Plane height (ax₁ + bx₂ + c)</span></p>
+      <MathText tex="f(x) = \left(x_1^2 + x_2^2\right) - \left(ax_1 + bx_2 + c\right)" display />
+      <p className="math-caption">Point height <MathText tex="(x_1^2 + x_2^2)" /> − Plane height <MathText tex="(ax_1 + bx_2 + c)" /></p>
       <ul>
-        <li><span className="lifting-equation">f(x) ≥ 0</span> → Class 1 (outer), at or above the plane</li>
-        <li><span className="lifting-equation">f(x) &lt; 0</span> → Class 0 (inner), below the plane</li>
-        <li><span className="lifting-equation">f(x) = 0</span> → decision boundary</li>
+        <li><MathText tex="f(x) \ge 0" /> → Class 1 (outer), at or above the plane</li>
+        <li><MathText tex="f(x) < 0" /> → Class 0 (inner), below the plane</li>
+        <li><MathText tex="f(x) = 0" /> → decision boundary</li>
       </ul>
     </div>
   </section>

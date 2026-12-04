@@ -54,10 +54,10 @@ describe('offline spiral feasibility audit', () => {
   it('renders each saved outcome beside its feature mapping', () => {
     const markup = renderToStaticMarkup(<SpiralFeasibility />)
     const body = markup.match(/<tbody>(.*?)<\/tbody>/)?.[1] ?? ''
-    const rows = [...body.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)]
+    const rows = [...body.matchAll(/<tr><th scope="row">(.*?)<\/th><td>.*?<annotation encoding="application\/x-tex">(.*?)<\/annotation>.*?<\/td><td>(.*?)<\/td><\/tr>/g)]
     expect(rows.map(row => row.slice(1))).toEqual(results.transformations.map(({ id }) => {
-      const { label, expression } = featureTransforms[id as FeatureTransformId]
-      return [label, expression, 'No, there is no separating plane']
+      const { label, latex } = featureTransforms[id as FeatureTransformId]
+      return [label, latex, 'No, there is no separating plane']
     }))
   })
 })

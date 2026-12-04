@@ -5,6 +5,7 @@ import { Chapter2 } from '../chapters/Chapter2'
 import { Chapter3 } from '../chapters/Chapter3'
 import { Chapter4 } from '../chapters/Chapter4'
 import { Chapter5 } from '../chapters/Chapter5'
+import { Chapter6 } from '../chapters/Chapter6'
 
 export default function App() {
   return <div className="app" style={plotThemeVariables as CSSProperties}>
@@ -22,6 +23,7 @@ export default function App() {
       <Chapter3 />
       <Chapter4 />
       <Chapter5 />
+      <Chapter6 />
     </main>
   </div>
 }
